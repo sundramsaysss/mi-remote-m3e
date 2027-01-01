@@ -12,16 +12,31 @@ android {
         applicationId = "com.m3e.miremote"
         minSdk = 29
         targetSdk = 35
-        versionCode = 10
-        versionName = "2.0.0"
+        versionCode = 11
+        versionName = "2.0.1"
         vectorDrawables { useSupportLibrary = true }
+    }
+
+    val ksFilePath = System.getenv("KEYSTORE_FILE")
+    val ksFile = if (!ksFilePath.isNullOrBlank()) file(ksFilePath) else null
+    val hasReleaseSigning = ksFile != null && ksFile.exists()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = ksFile
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
